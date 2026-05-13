@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuadrante de Guardias · Pediatría HUVM</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #F1F5F9; color: #1E293B; min-height: 100vh; }
+
+        /* ── Header ── */
+        .header { background: linear-gradient(135deg, #1E3A8A, #2563EB); color: white; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); flex-wrap: wrap; }
+        .header-info h1 { font-size: 1.1rem; font-weight: 700; }
+        .header-info p  { font-size: 0.76rem; opacity: 0.75; margin-top: 2px; }
+        .header-center  { display: flex; align-items: center; gap: 10px; flex: 1; justify-content: center; }
+        .nav-btn { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.25); color: white; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+        .nav-btn:hover { background: rgba(255,255,255,0.32); }
+        .month-title { font-size: 0.98rem; font-weight: 700; min-width: 170px; text-align: center; text-transform: capitalize; }
+        .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .btn-header { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.28); color: white; padding: 7px 13px; border-radius: 20px; font-size: 0.76rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: background 0.15s; white-space: nowrap; font-family: inherit; }
+        .btn-header:hover { background: rgba(255,255,255,0.28); }
+        .btn-header-green  { background: rgba(37,211,102,0.22); border-color: rgba(37,211,102,0.45); }
+        .btn-header-green:hover  { background: rgba(37,211,102,0.35); }
+        .btn-header-purple { background: rgba(167,139,250,0.25); border-color: rgba(167,139,250,0.55); }
+        .btn-header-purple:hover { background: rgba(167,139,250,0.40); }
+
+        /* ── Tabs ── */
+        .tabs { background: white; border-bottom: 2px solid #E2E8F0; display: flex; overflow-x: auto; padding: 0 20px; gap: 2px; scrollbar-width: none; position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab-btn { padding: 11px 16px; border: none; background: none; cursor: pointer; font-size: 0.80rem; font-weight: 600; color: #64748B; border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; font-family: inherit; transition: color 0.15s, border-color 0.15s; letter-spacing: 0.01em; }
+        .tab-btn:hover { color: #1E293B; }
+        .tab-btn.active { border-bottom-color: var(--tc, #1E3A8A); color: var(--tc, #1E3A8A); }
+
+        /* ── Main ── */
+        .main { padding: 20px 24px; max-width: 1280px; margin: 0 auto; }
+
+        /* ── Banners ── */
+        .local-banner { background: #F0FDF4; border: 1px solid #86EFAC; border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; font-size: 0.82rem; color: #14532D; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .local-banner-actions { display: flex; gap: 8px; }
+        .btn-small { padding: 5px 11px; border-radius: 8px; border: 1.5px solid; font-size: 0.74rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+        .btn-small-clear  { background: #FEE2E2; color: #7F1D1D; border-color: #FCA5A5; }
+        .btn-small-clear:hover  { background: #FECACA; }
+        .btn-small-export { background: #DBEAFE; color: #1E3A8A; border-color: #93C5FD; }
+        .btn-small-export:hover { background: #BFDBFE; }
+        .btn-small-load   { background: #FEF9C3; color: #713F12; border-color: #FDE047; }
+        .btn-small-load:hover   { background: #FEF08A; }
+        .offline-banner { background: #FFFBEB; border: 1px solid #FCD34D; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; font-size: 0.82rem; color: #92400E; display: none; }
+        .offline-banner strong { color: #78350F; }
+        .offline-steps { margin: 8px 0 10px 0; padding-left: 18px; line-height: 1.9; }
+        .offline-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+        #csvFileInput { display: none; }
+        .config-banner { background: #FFFBEB; border: 1px solid #FCD34D; border-radius: 10px; padding: 10px 16px; margin-bottom: 18px; font-size: 0.82rem; color: #92400E; line-height: 1.5; }
+
+        /* ── Stats (main) ── */
+        .stats { display: grid; grid-template-columns: repeat(6,1fr); gap: 10px; margin-bottom: 18px; }
+        .stat-card { background: white; border-radius: 10px; padding: 14px 10px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.07); border-top: 3px solid transparent; transition: transform 0.1s; }
+        .stat-card:hover { transform: translateY(-1px); }
+        .stat-name  { font-size: 0.76rem; font-weight: 700; margin-bottom: 4px; }
+        .stat-count { font-size: 1.9rem; font-weight: 800; line-height: 1; }
+        .stat-label { font-size: 0.66rem; color: #94A3B8; margin-top: 3px; }
+
+        /* ── Calendar (main) ── */
+        .calendar { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 18px; }
+        .calendar-dow-header { display: grid; grid-template-columns: repeat(7,1fr); background: #F8FAFC; border-bottom: 1px solid #E2E8F0; }
+        .dow-cell { padding: 9px 6px; text-align: center; font-size: 0.70rem; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em; }
+        .dow-cell.weekend { color: #DC2626; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7,1fr); }
+        .day-cell { border-right: 1px solid #F1F5F9; border-bottom: 1px solid #F1F5F9; min-height: 108px; padding: 6px; display: flex; flex-direction: column; position: relative; }
+        .day-cell.empty   { background: #FAFAFA; }
+        .day-cell.weekend { background: #FFF8F8; }
+        .day-cell.today   { background: #EFF6FF; }
+        .day-number { font-size: 0.80rem; font-weight: 600; color: #64748B; margin-bottom: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; }
+        .day-number-circle { background: #1E40AF; color: white; width: 21px; height: 21px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.70rem; font-weight: 700; }
+        .day-edit-btn { opacity: 0; width: 19px; height: 19px; border-radius: 4px; border: none; background: #E2E8F0; cursor: pointer; font-size: 0.62rem; display: flex; align-items: center; justify-content: center; transition: opacity 0.15s, background 0.15s; flex-shrink: 0; }
+        .day-cell:hover .day-edit-btn { opacity: 1; }
+        .day-edit-btn:hover { background: #CBD5E1; }
+        .guardia-fills { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+        .guardia-fill-item { flex: 1; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 0.80rem; font-weight: 700; cursor: pointer; transition: opacity 0.12s, transform 0.1s; min-height: 24px; letter-spacing: 0.02em; user-select: none; }
+        .guardia-fill-item:hover { opacity: 0.80; transform: scale(0.97); }
+        .day-empty-slot { flex: 1; border-radius: 7px; border: 1.5px dashed #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 0.68rem; color: #CBD5E1; cursor: pointer; min-height: 28px; transition: border-color 0.15s, background 0.15s; user-select: none; }
+        .day-empty-slot:hover { border-color: #93C5FD; background: #F0F9FF; color: #7DD3FC; }
+
+        /* ── Individual view ── */
+        .indiv-header { margin-bottom: 16px; display: flex; align-items: center; gap: 14px; }
+        .indiv-badge { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 800; flex-shrink: 0; }
+        .indiv-name { font-size: 1.3rem; font-weight: 800; }
+        .indiv-sub  { font-size: 0.80rem; color: #64748B; margin-top: 2px; }
+        .indiv-stats { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; margin-bottom: 18px; }
+        .indiv-stat { background: white; border-radius: 10px; padding: 12px 10px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
+        .indiv-stat-val { font-size: 1.7rem; font-weight: 800; line-height: 1; }
+        .indiv-stat-lbl { font-size: 0.62rem; color: #94A3B8; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+        .indiv-calendar { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 18px; }
+        .indiv-day-cell { border-right: 1px solid #F1F5F9; border-bottom: 1px solid #F1F5F9; min-height: 92px; padding: 5px; display: flex; flex-direction: column; }
+        .indiv-day-cell.empty   { background: #FAFAFA; }
+        .indiv-day-cell.weekend { background: #FFF8F8; }
+        .indiv-day-cell.today   { background: #EFF6FF; }
+        .indiv-day-num { font-size: 0.72rem; font-weight: 600; color: #94A3B8; margin-bottom: 4px; flex-shrink: 0; }
+        .indiv-day-num .d-circle { background: #1E40AF; color: white; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.64rem; font-weight: 700; }
+        .day-status-box { flex: 1; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 3px; gap: 2px; min-height: 20px; }
+        .dsb-label { font-size: 0.68rem; font-weight: 700; text-align: center; line-height: 1.2; }
+        .dsb-sub   { font-size: 0.59rem; font-weight: 500; opacity: 0.80; text-align: center; }
+        /* Status colours */
+        .ds-consulta     { background: #EFF6FF; color: #1E3A8A; }
+        .ds-descanso     { background: #14532D; color: #BBF7D0; }
+        .ds-vacaciones   { background: #7F1D1D; color: #FECACA; }
+        .ds-nodisponible { background: #7F1D1D; color: #FECACA; }
+        .ds-libre        { background: #F1F5F9; color: #CBD5E1; }
+
+        /* ── Legend ── */
+        .legend { background: white; border-radius: 10px; padding: 12px 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+        .legend-title { font-size: 0.72rem; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em; }
+        .legend-item  { display: flex; align-items: center; gap: 6px; font-size: 0.80rem; font-weight: 500; }
+        .legend-dot   { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .indiv-legend { background: white; border-radius: 10px; padding: 12px 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+        .il-item  { display: flex; align-items: center; gap: 7px; font-size: 0.78rem; font-weight: 500; }
+        .il-swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+        .status-msg { text-align: center; padding: 60px 20px; color: #94A3B8; font-size: 0.9rem; }
+
+        /* ── Modal base ── */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay.open { display: flex; }
+        .modal-card { background: white; border-radius: 16px; width: 100%; max-width: 490px; max-height: 92vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,0.32); animation: slideUp 0.2s ease; }
+        .modal-card-wide { max-width: 640px; }
+        @keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .modal-header { padding: 20px 22px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #F1F5F9; }
+        .modal-header h2 { font-size: 1.02rem; font-weight: 700; }
+        .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #94A3B8; line-height: 1; padding: 0 4px; }
+        .modal-close:hover { color: #1E293B; }
+        .modal-body { padding: 18px 22px 22px; }
+
+        /* ── Generate modal ── */
+        .gen-info { border-radius: 8px; padding: 10px 14px; font-size: 0.80rem; line-height: 1.5; margin-bottom: 16px; }
+        .gen-info-blue   { background: #EFF6FF; border: 1px solid #93C5FD; color: #1E40AF; }
+        .gen-info-green  { background: #F0FDF4; border: 1px solid #86EFAC; color: #14532D; }
+        .gen-info-yellow { background: #FFFBEB; border: 1px solid #FCD34D; color: #92400E; }
+        .gen-info-red    { background: #FEF2F2; border: 1px solid #FECACA; color: #7F1D1D; }
+        .gen-table { width: 100%; border-collapse: collapse; font-size: 0.80rem; margin-bottom: 16px; }
+        .gen-table th { padding: 8px 10px; background: #F8FAFC; text-align: left; font-size: 0.70rem; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #E2E8F0; }
+        .gen-table td { padding: 8px 10px; border-bottom: 1px solid #F1F5F9; }
+        .gen-table tr:last-child td { border-bottom: none; }
+        .gen-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: middle; }
+        .gen-warn-txt { color: #DC2626; font-size: 0.72rem; font-weight: 700; }
+        .gen-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+        .btn-gen { padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer; font-size: 0.84rem; font-weight: 700; font-family: inherit; transition: opacity 0.15s; }
+        .btn-gen:hover { opacity: 0.87; }
+        .btn-gen-primary { background: #7C3AED; color: white; }
+        .btn-gen-cancel  { background: #F1F5F9; color: #1E293B; border: 1.5px solid #E2E8F0; }
+        .btn-gen-apply   { background: #16A34A; color: white; }
+        .btn-gen-regen   { background: #0284C7; color: white; }
+        .btn-gen-sheets  { background: #0F9D58; color: white; }
+        .btn-gen-sheets:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* ── Apps Script setup modal ── */
+        .setup-steps { counter-reset: step; margin-bottom: 16px; }
+        .setup-step { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+        .setup-step-num { background: #1E3A8A; color: white; width: 22px; height: 22px; border-radius: 50%; font-size: 0.72rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+        .setup-step-body { flex: 1; font-size: 0.82rem; line-height: 1.55; color: #374151; }
+        .setup-step-body strong { color: #1E293B; }
+        .code-block { background: #0F172A; color: #E2E8F0; border-radius: 8px; padding: 12px 14px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 0.71rem; line-height: 1.55; overflow-x: auto; margin: 10px 0; white-space: pre; position: relative; }
+        .code-copy-btn { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); color: #CBD5E1; padding: 4px 8px; border-radius: 5px; font-size: 0.68rem; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+        .code-copy-btn:hover { background: rgba(255,255,255,0.22); }
+        .setup-url-row { display: flex; gap: 8px; align-items: stretch; margin-top: 6px; }
+        .setup-url-input { flex: 1; padding: 8px 10px; border: 1.5px solid #E2E8F0; border-radius: 8px; font-size: 0.84rem; font-family: inherit; outline: none; transition: border-color 0.15s; }
+        .setup-url-input:focus { border-color: #2563EB; }
+        .setup-status { font-size: 0.75rem; padding: 8px 12px; border-radius: 7px; margin-bottom: 14px; }
+        .setup-status-ok  { background: #F0FDF4; color: #14532D; border: 1px solid #86EFAC; }
+        .setup-status-err { background: #FEF2F2; color: #7F1D1D; border: 1px solid #FECACA; }
+        .btn-header-sync { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.22); }
+
+        /* ── Edit modal ── */
+        .edit-day-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+        .edit-doc-opt { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 8px; border: 1.5px solid #E2E8F0; cursor: pointer; font-size: 0.82rem; font-weight: 600; transition: border-color 0.12s, background 0.12s; user-select: none; }
+        .edit-doc-opt:hover { border-color: #93C5FD; background: #F8FAFC; }
+        .edit-doc-opt.selected { border-color: #2563EB; background: #EFF6FF; }
+        .edit-doc-opt.disabled { opacity: 0.45; cursor: not-allowed; }
+        .edit-doc-opt.disabled:hover { border-color: #E2E8F0; background: transparent; }
+        .edit-doc-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .edit-rule-warn { font-size: 0.75rem; color: #DC2626; background: #FEF2F2; border-radius: 6px; padding: 8px 12px; margin-bottom: 12px; border: 1px solid #FECACA; display: none; }
+        .edit-none-opt { grid-column: 1/-1; justify-content: center; color: #7F1D1D !important; background: #FEF2F2 !important; border-color: #FECACA !important; }
+        .edit-none-opt:hover { background: #FEE2E2 !important; }
+        .edit-none-opt.selected { border-color: #EF4444 !important; }
+
+        /* ── Notify modal ── */
+        .form-group { margin-bottom: 14px; }
+        .form-row   { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+        .form-group label, .form-row label { display: block; font-size: 0.72rem; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+        .form-group input, .form-group select, .form-group textarea, .form-row input, .form-row select { width: 100%; padding: 8px 10px; border: 1.5px solid #E2E8F0; border-radius: 8px; font-size: 0.86rem; color: #1E293B; font-family: inherit; outline: none; transition: border-color 0.15s; background: #FAFAFA; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus, .form-row input:focus, .form-row select:focus { border-color: #2563EB; background: white; }
+        .form-group textarea { resize: vertical; min-height: 96px; }
+        .modal-sheet-link { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: #2563EB; font-weight: 600; text-decoration: none; margin-bottom: 14px; }
+        .modal-sheet-link:hover { text-decoration: underline; }
+        .section-label { font-size: 0.72rem; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+        .recipients-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 16px; }
+        .recipient-item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; border: 1.5px solid #E2E8F0; cursor: pointer; transition: border-color 0.12s, background 0.12s; font-size: 0.82rem; font-weight: 600; user-select: none; }
+        .recipient-item:hover { border-color: #93C5FD; }
+        .recipient-item.checked { border-color: #2563EB; background: #EFF6FF; }
+        .recipient-item input[type=checkbox] { width: 14px; height: 14px; accent-color: #2563EB; pointer-events: none; }
+        .recipient-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .modal-divider { border: none; border-top: 1px solid #F1F5F9; margin: 16px 0; }
+        .whatsapp-actions { display: flex; flex-direction: column; gap: 8px; }
+        .btn-wa { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 10px; border: none; cursor: pointer; font-size: 0.86rem; font-weight: 700; font-family: inherit; transition: opacity 0.15s; width: 100%; }
+        .btn-wa:hover { opacity: 0.88; }
+        .btn-wa-individual { background: #25D366; color: white; }
+        .btn-wa-copy { background: #F1F5F9; color: #1E293B; border: 1.5px solid #E2E8F0; }
+
+        /* ── Responsive ── */
+        @media (max-width: 900px) { .stats, .indiv-stats { grid-template-columns: repeat(3,1fr); } }
+        @media (max-width: 640px) {
+            .header { gap: 8px; }
+            .stats, .indiv-stats { grid-template-columns: repeat(2,1fr); }
+            .day-cell, .indiv-day-cell { min-height: 72px; padding: 4px; }
+            .guardia-fill-item, .dsb-label { font-size: 0.64rem; }
+            .main { padding: 10px 12px; }
+            .month-title { min-width: 120px; font-size: 0.86rem; }
+            .btn-header span { display: none; }
+            .tab-btn { padding: 9px 10px; font-size: 0.74rem; }
+            .gen-table { font-size: 0.74rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══════════ HEADER ══════════ -->
+<div class="header">
+    <div class="header-info">
+        <h1>Cuadrante de Guardias</h1>
+        <p>Pediatría &middot; Hospital Universitario Virgen Macarena</p>
+    </div>
+    <div class="header-center">
+        <button class="nav-btn" id="prevBtn">&#8249;</button>
+        <div class="month-title" id="monthTitle">Cargando&hellip;</div>
+        <button class="nav-btn" id="nextBtn">&#8250;</button>
+    </div>
+    <div class="header-actions">
+        <a id="editSheetBtn" href="#" target="_blank" class="btn-header">✏️ <span>Editar cuadrante</span></a>
+        <button class="btn-header btn-header-purple" onclick="showGenerateModal()">⚡ <span>Generar guardias</span></button>
+        <button class="btn-header btn-header-sync"   onclick="openAppsScriptSetup()" id="syncStatusBtn" title="Configurar sincronización con Google Sheets">⚙️ <span>Sincronización</span></button>
+        <button class="btn-header btn-header-green"  onclick="openNotifyModal(null,null)">🔔 <span>Notificar cambio</span></button>
+    </div>
+</div>
+
+<!-- ══════════ TABS ══════════ -->
+<div class="tabs" id="tabsBar">
+    <button class="tab-btn active" data-tab="general" style="--tc:#1E3A8A" onclick="switchTab('general')">📅 Vista general</button>
+</div>
+
+<!-- ══════════ MAIN ══════════ -->
+<div class="main">
+    <!-- Local schedule banner -->
+    <div id="localBanner" class="local-banner" style="display:none">
+        <span>🗂️ <strong>Cuadrante local activo</strong> — datos generados en este navegador. Usa <em>Publicar en Sheets</em> para sincronizar o <em>Exportar CSV</em> para importar manualmente.</span>
+        <div class="local-banner-actions">
+            <button class="btn-small btn-small-export" onclick="exportLocalData()">⬇️ Exportar CSV</button>
+            <button class="btn-small btn-small-clear"  onclick="clearLocalData()">🗑️ Limpiar datos</button>
+        </div>
+    </div>
+
+<!-- ══════════ MODAL: APPS SCRIPT SETUP ══════════ -->
+<div class="modal-overlay" id="appsScriptModal" onclick="handleAppsScriptOverlay(event)">
+    <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+            <h2>⚙️ Sincronización con Google Sheets</h2>
+            <button class="modal-close" onclick="closeAppsScriptSetup()">×</button>
+        </div>
+        <div class="modal-body">
+            <div id="syncStatusBanner"></div>
+            <p style="font-size:0.83rem;color:#64748B;margin-bottom:16px;line-height:1.55">
+                Para publicar el cuadrante directamente en la hoja es necesario un pequeño script de Google Apps Script que actúa de puente. Hay que configurarlo una sola vez.
+            </p>
+            <div class="setup-steps">
+                <div class="setup-step">
+                    <div class="setup-step-num">1</div>
+                    <div class="setup-step-body">Abre tu Google Sheet y ve a <strong>Extensiones → Apps Script</strong>.</div>
+                </div>
+                <div class="setup-step">
+                    <div class="setup-step-num">2</div>
+                    <div class="setup-step-body">
+                        Borra el contenido existente y pega el código siguiente. Pulsa el botón para copiarlo:
+                        <div class="code-block" id="appsScriptCode">// Cuadrante de Guardias · Pediatría HUVM
+// PASO OBLIGATORIO antes de desplegar:
+//   1. Pulsa ▷ Ejecutar sobre testAcceso()
+//   2. Acepta los permisos (Configuración avanzada → Ir a... no seguro → Permitir)
+//   3. Solo entonces: Implementar → Nueva implementación → Aplicación web
+//      (Ejecutar como: Yo · Quién tiene acceso: Cualquier usuario)
+
+const SHEET_ID   = '1vjpoJpR3N_dhb2tLy0O9rImv0MJQsLuYVKU6teIYSPc';
+const SHEET_NAME = 'Cuadrante';
+const MEDICOS    = ['David','Laura','Marina','Paloma','Cristina','Tania'];
+
+// Ejecuta esta función primero para autorizar el acceso a la hoja
+function testAcceso() {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  Logger.log('OK: ' + ss.getName());
+}
+
+// GET: devuelve el cuadrante como JSONP — permite carga desde fichero local
+function doGet(e) {
+  try {
+    const cb    = (e && e.parameter && e.parameter.callback) ? e.parameter.callback : 'cuadranteData';
+    const ss    = SpreadsheetApp.openById(SHEET_ID);
+    const sheet = ss.getSheetByName(SHEET_NAME);
+    if (!sheet) throw new Error('Hoja "' + SHEET_NAME + '" no encontrada');
+
+    const lr   = sheet.getLastRow();
+    const lc   = sheet.getLastColumn();
+    const data = sheet.getRange(1, 1, lr, lc).getValues();
+
+    // Serializar como CSV para que el HTML lo parsee igual que siempre
+    const csv = data.map(row =>
+      row.map(cell => {
+        const s = String(cell == null ? '' : cell);
+        return (s.includes(',') || s.includes('"') || s.includes('\n'))
+          ? '"' + s.replace(/"/g, '""') + '"'
+          : s;
+      }).join(',')
+    ).join('\n');
+
+    return ContentService
+      .createTextOutput(cb + '(' + JSON.stringify({ csv: csv }) + ')')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  } catch (err) {
+    const cb = (e && e.parameter && e.parameter.callback) ? e.parameter.callback : 'cuadranteData';
+    return ContentService
+      .createTextOutput(cb + '({ error: ' + JSON.stringify(err.message) + ' })')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+}
+
+// POST: escribe las guardias generadas de vuelta en la hoja
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    const ss    = SpreadsheetApp.openById(SHEET_ID);
+    const sheet = ss.getSheetByName(SHEET_NAME);
+    if (!sheet) throw new Error('Hoja "' + SHEET_NAME + '" no encontrada');
+
+    const lr   = sheet.getLastRow();
+    const lc   = sheet.getLastColumn();
+    const data = sheet.getRange(1, 1, lr, lc).getValues();
+    const hdr  = data[0];
+
+    const dcols = {};
+    MEDICOS.forEach(d => { const i = hdr.indexOf(d); if (i >= 0) dcols[d] = i; });
+
+    const dmap = {};
+    for (let i = 1; i &lt; data.length; i++) {
+      const f = String(data[i][0] || '').trim(); if (f) dmap[f] = i;
+    }
+
+    let changed = false;
+    Object.entries(payload.schedule).forEach(([fecha, medico]) => {
+      const ri = dmap[fecha]; if (ri === undefined) return;
+      MEDICOS.forEach(doc => {
+        const ci = dcols[doc]; if (ci === undefined) return;
+        const cur = String(data[ri][ci] || '').trim().toUpperCase();
+        if (cur === 'V' || cur === 'N') return;
+        const nv = (medico === doc) ? 'G' : '';
+        if (String(data[ri][ci]) !== nv) { data[ri][ci] = nv; changed = true; }
+      });
+    });
+
+    if (changed) sheet.getRange(1, 1, lr, lc).setValues(data);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, changed: changed }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}<button class="code-copy-btn" onclick="copyAppsScriptCode()">📋 Copiar</button></div>
+                    </div>
+                </div>
+                <div class="setup-step">
+                    <div class="setup-step-num">3</div>
+                    <div class="setup-step-body">
+                        <strong>Autoriza el script antes de desplegar:</strong> en el editor, selecciona la función <code style="background:#F1F5F9;padding:1px 5px;border-radius:3px;font-size:0.78rem">testAcceso</code> en el desplegable y pulsa <strong>▷ Ejecutar</strong>.
+                        Aparecerá la pantalla <em>"Google no puede verificar esta aplicación"</em> — es normal para scripts internos. Haz clic en
+                        <strong>Configuración avanzada → Ir a [nombre del proyecto] (no seguro) → Permitir</strong>.
+                    </div>
+                </div>
+                <div class="setup-step">
+                    <div class="setup-step-num">4</div>
+                    <div class="setup-step-body">
+                        Ahora sí: <strong>Implementar → Nueva implementación</strong>.
+                        Elige tipo <strong>Aplicación web</strong> y configura:
+                        <ul style="margin:6px 0 0 16px;font-size:0.80rem;line-height:1.7">
+                            <li><strong>Ejecutar como:</strong> Yo (tu cuenta)</li>
+                            <li><strong>Quién tiene acceso:</strong> Cualquier usuario</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="setup-step">
+                    <div class="setup-step-num">5</div>
+                    <div class="setup-step-body">
+                        Copia la <strong>URL de la aplicación web</strong> que aparece al finalizar la implementación y pégala aquí:
+                        <div class="setup-url-row">
+                            <input type="url" class="setup-url-input" id="appsScriptUrlInput"
+                                placeholder="https://script.google.com/macros/s/…/exec">
+                            <button class="btn-gen btn-gen-apply" onclick="saveAppsScriptUrl()" style="padding:8px 14px;font-size:0.80rem">Guardar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div id="offlineBanner" class="offline-banner">
+        <strong>⚠️ Configura la sincronización para usar el cuadrante sin servidor.</strong>
+        Chrome bloquea las peticiones externas desde ficheros locales (<code style="font-size:0.78rem;background:#FEF3C7;padding:1px 4px;border-radius:3px">file://</code>).
+        Una vez configurado el Apps Script (<strong>⚙️ Sincronización</strong>), la carga será completamente automática.
+        <div style="margin-top:8px;font-size:0.80rem">
+            Si todavía no tienes el Apps Script configurado, pulsa <strong>⚙️ Sincronización</strong> en el menú superior.
+            Solo hay que hacerlo una vez.
+        </div>
+        <input type="file" id="csvFileInput" accept=".csv" onchange="loadLocalCSV(event)" style="display:none">
+    </div>
+
+    <!-- General view -->
+    <div id="view-general">
+        <div class="stats"    id="stats"></div>
+        <div class="calendar" id="calendar"><div class="status-msg">Cargando cuadrante&hellip;</div></div>
+        <div class="legend"   id="legend"></div>
+    </div>
+
+    <!-- Individual view (content rendered by JS) -->
+    <div id="view-individual" style="display:none"></div>
+</div>
+
+<!-- ══════════ MODAL: GENERATE ══════════ -->
+<div class="modal-overlay" id="generateModal" onclick="handleGenOverlay(event)">
+    <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+            <h2>⚡ Generar guardias · <span id="genModalTitle"></span></h2>
+            <button class="modal-close" onclick="closeGenerateModal()">×</button>
+        </div>
+        <div class="modal-body" id="generateModalBody"></div>
+    </div>
+</div>
+
+<!-- ══════════ MODAL: EDIT DAY ══════════ -->
+<div class="modal-overlay" id="editModal" onclick="handleEditOverlay(event)">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h2>✏️ Asignar guardia</h2>
+            <button class="modal-close" onclick="closeEditModal()">×</button>
+        </div>
+        <div class="modal-body" id="editModalBody"></div>
+    </div>
+</div>
+
+<!-- ══════════ MODAL: NOTIFY ══════════ -->
+<div class="modal-overlay" id="notifyModal" onclick="handleNotifyOverlay(event)">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h2>🔄 Notificar cambio de guardia</h2>
+            <button class="modal-close" onclick="closeNotifyModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-row">
+                <div>
+                    <label for="notifyDate">Fecha</label>
+                    <input type="date" id="notifyDate" oninput="buildMessage()">
+                </div>
+                <div>
+                    <label for="notifyFrom">Médico que cede</label>
+                    <select id="notifyFrom" onchange="buildMessage()">
+                        <option value="">— seleccionar —</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="notifyTo">Cambio con (opcional)</label>
+                <select id="notifyTo" onchange="buildMessage()">
+                    <option value="">— sin asignar —</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="notifyMsg">Mensaje</label>
+                <textarea id="notifyMsg"></textarea>
+            </div>
+            <a id="sheetCellLink" href="#" target="_blank" class="modal-sheet-link">✏️ Editar esta guardia en Google Sheets →</a>
+            <hr class="modal-divider">
+            <div class="section-label">Notificar a</div>
+            <div class="recipients-grid" id="recipientsGrid"></div>
+            <div class="whatsapp-actions">
+                <button class="btn-wa btn-wa-individual" onclick="sendWhatsAppIndividual()">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2.546 21l3.93-.882A9.953 9.953 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/></svg>
+                    Enviar a seleccionados
+                </button>
+                <button class="btn-wa btn-wa-copy" onclick="copyMessage()">📋 Solo copiar mensaje</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ================================================================
+//  CONFIGURACIÓN
+// ================================================================
+const SHEET_ID   = '1vjpoJpR3N_dhb2tLy0O9rImv0MJQsLuYVKU6teIYSPc';
+const SHEET_NAME = 'Cuadrante';
+const PUBLISHED_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vROIBmQTx42HgDYkaLDBe6_yg_tPlGfQblQ4magmv7Yl6jtoZo8CNSBwZV6Za0Jjklnpz6g5Y9Ct-Ws/pub?output=csv';
+const SHEET_EDIT_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
+
+const MEDICOS = [
+    { nombre: 'David',    color: '#7C3AED', bg: '#EDE9FE', tel: '637945077' },
+    { nombre: 'Laura',    color: '#0284C7', bg: '#E0F2FE', tel: '672117991' },
+    { nombre: 'Marina',   color: '#B45309', bg: '#FEF9C3', tel: '672211291' },
+    { nombre: 'Paloma',   color: '#EF4444', bg: '#FEE2E2', tel: '684072249' },
+    { nombre: 'Cristina', color: '#EC4899', bg: '#FCE7F3', tel: '653452181' },
+    { nombre: 'Tania',    color: '#16A34A', bg: '#DCFCE7', tel: '672673248' },
+];
+
+// ================================================================
+//  CONSTANTES
+// ================================================================
+const DIAS_SEMANA = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIAS_LARGO = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const pad = n => String(n).padStart(2,'0');
+
+// ================================================================
+//  ESTADO GLOBAL
+// ================================================================
+let currentYear, currentMonth;
+let scheduleData = [];
+let activeTab = 'general';
+let editingDate = null;
+let editSelectedDoc = null;
+let generatedPreview = null;
+
+document.getElementById('editSheetBtn').href = SHEET_EDIT_URL;
+
+// ================================================================
+//  SCHEDULE LOCAL (localStorage)
+// ================================================================
+function localKey(y, m) { return `guardia_local_${y}_${m}`; }
+
+function getLocalSchedule(y, m) {
+    try { return JSON.parse(localStorage.getItem(localKey(y, m)) || 'null'); }
+    catch { return null; }
+}
+function saveLocalSchedule(y, m, data) {
+    localStorage.setItem(localKey(y, m), JSON.stringify(data));
+}
+function clearLocalSchedule(y, m) {
+    localStorage.removeItem(localKey(y, m));
+}
+function hasLocalSchedule(y, m) {
+    return getLocalSchedule(y, m) !== null;
+}
+
+// ================================================================
+//  CARGA DE DATOS
+// ================================================================
+async function fetchSchedule() {
+    // Intento 1: CSV publicado (funciona en cualquier servidor)
+    try {
+        const res = await fetch(PUBLISHED_CSV_URL);
+        if (res.ok) return parseCSV(await res.text());
+    } catch(e) {}
+
+    // Intento 2: JSONP via gviz (fallback)
+    try { return await fetchJsonP(); } catch(e) {}
+
+    document.getElementById('offlineBanner').style.display = 'block';
+    return [];
+}
+
+// Carga el CSV exportado desde Google Sheets (Archivo → Descargar → CSV)
+
+function fetchJsonP() {
+    return new Promise((resolve, reject) => {
+        const cbName = 'gsheetCb_' + Date.now();
+        const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}&callback=${cbName}`;
+        const timer = setTimeout(() => { delete window[cbName]; reject(); }, 9000);
+        window[cbName] = function(raw) {
+            clearTimeout(timer); delete window[cbName];
+            if (script.parentNode) document.head.removeChild(script);
+            try { resolve(parseGviz(raw)); } catch(e) { reject(e); }
+        };
+        const script = document.createElement('script');
+        script.onerror = () => { clearTimeout(timer); delete window[cbName]; reject(); };
+        script.src = url;
+        document.head.appendChild(script);
+    });
+}
+
+// ── Parseo ─────────────────────────────────────────────────────
+function parseCSVLine(line) {
+    const res = []; let cur = '', inQ = false;
+    for (const ch of line) {
+        if (ch === '"') inQ = !inQ;
+        else if (ch === ',' && !inQ) { res.push(cur.trim()); cur = ''; }
+        else cur += ch;
+    }
+    res.push(cur.trim());
+    return res;
+}
+function parseCSV(csv) {
+    const lines = csv.split('\n').filter(l => l.trim());
+    if (lines.length < 2) return [];
+    const headers = parseCSVLine(lines[0]);
+    return lines.slice(1).map(line => {
+        const vals = parseCSVLine(line);
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = (vals[i] || '').replace(/"/g, ''); });
+        return obj;
+    }).filter(r => r['FECHA'] && /\d{2}\/\d{2}\/\d{4}/.test(r['FECHA']));
+}
+function parseGviz(raw) {
+    if (!raw?.table) return [];
+    const headers = raw.table.cols.map(c => (c.label || c.id).trim());
+    return raw.table.rows.map(row => {
+        const obj = {};
+        headers.forEach((h, i) => {
+            const cell = row.c?.[i];
+            obj[h] = (cell && cell.v != null) ? String(cell.v).trim() : '';
+        });
+        return obj;
+    }).filter(r => r['FECHA'] && /\d{2}\/\d{2}\/\d{4}/.test(r['FECHA']));
+}
+
+// ================================================================
+//  HELPERS DE DATOS
+// ================================================================
+function getCellValue(row, nombre) {
+    return (row[nombre] || '').trim().toUpperCase();
+}
+function tieneGuardia(row, nombre) {
+    return getCellValue(row, nombre) === 'G';
+}
+
+// getDayMap: fusiona datos de Sheets + datos locales
+// Devuelve: { dayNum -> [medico, ...] }
+function getDayMap(year, month) {
+    const map = {};
+    for (const row of scheduleData) {
+        if (!row.FECHA) continue;
+        const [d, m, y] = row.FECHA.split('/').map(Number);
+        if (m === month && y === year)
+            map[d] = MEDICOS.filter(med => tieneGuardia(row, med.nombre));
+    }
+    // Aplicar schedule local encima
+    const local = getLocalSchedule(year, month);
+    if (local) {
+        const dim = new Date(year, month, 0).getDate();
+        for (let d = 1; d <= dim; d++) {
+            const dateStr = `${pad(d)}/${pad(month)}/${year}`;
+            if (Object.prototype.hasOwnProperty.call(local, dateStr)) {
+                if (local[dateStr]) {
+                    const med = MEDICOS.find(m => m.nombre === local[dateStr]);
+                    map[d] = med ? [med] : [];
+                } else {
+                    map[d] = [];
+                }
+            }
+        }
+    }
+    return map;
+}
+
+// Valor crudo de celda de Sheets para un médico en una fecha
+function getSheetCellVal(year, month, d, nombre) {
+    const dateStr = `${pad(d)}/${pad(month)}/${year}`;
+    const row = scheduleData.find(r => r.FECHA === dateStr);
+    return row ? getCellValue(row, nombre) : '';
+}
+
+// Conjunto de lunes de descanso post-guardia fin de semana para un médico
+function getDescansos(year, month, nombre, dayMap) {
+    const dim = new Date(year, month, 0).getDate();
+    const set = new Set();
+    for (let d = 1; d <= dim; d++) {
+        if (dayMap[d]?.some(m => m.nombre === nombre)) {
+            const dow = new Date(year, month - 1, d).getDay();
+            // Regla 1: el día siguiente a CUALQUIER guardia es descanso
+            if (d + 1 <= dim) set.add(d + 1);
+            // Guardia de sábado: domingo (d+1) ya cubierto + lunes (d+2) también descanso
+            if (dow === 6 && d + 2 <= dim) set.add(d + 2);
+        }
+    }
+    return set;
+}
+
+// Estado de un día para la vista individual
+function getDayStatus(year, month, d, nombre, dayMap, descansos) {
+    const dow = new Date(year, month - 1, d).getDay();
+    if (descansos.has(d)) return 'descanso';
+    if (dayMap[d]?.some(m => m.nombre === nombre)) return 'guardia';
+    const sv = getSheetCellVal(year, month, d, nombre);
+    if (sv === 'V') return 'vacaciones';
+    if (sv === 'N') return 'nodisponible';
+    if (dow === 0 || dow === 6) return 'libre';
+    return 'consulta';
+}
+
+// ================================================================
+//  ALGORITMO DE GENERACIÓN
+// ================================================================
+function generateScheduleForMonth(year, month) {
+    const dim = new Date(year, month, 0).getDate();
+
+    // ── Leer V y N de la hoja ────────────────────────────────────
+    const isVac   = {};  // nombre -> Set<day>  — solo días V
+    const isAbsent = {}; // nombre -> Set<day>  — días V + N
+    MEDICOS.forEach(m => { isVac[m.nombre] = new Set(); isAbsent[m.nombre] = new Set(); });
+
+    for (let d = 1; d <= dim; d++) {
+        MEDICOS.forEach(m => {
+            const v = getSheetCellVal(year, month, d, m.nombre);
+            if (v === 'V') { isVac[m.nombre].add(d); isAbsent[m.nombre].add(d); }
+            else if (v === 'N') { isAbsent[m.nombre].add(d); }
+        });
+    }
+
+    // ── Restricciones estáticas (no dependen del orden de asignación) ──
+    // Incluye: V/N + Regla 2 + Regla 3
+    const staticBlocked = {};
+    MEDICOS.forEach(m => {
+        const blocked = new Set([...isAbsent[m.nombre]]);
+        staticBlocked[m.nombre] = blocked;
+
+        // Regla 2: si el día d es V o N, no poner guardia el día d-1
+        // (guardia d-1 → descanso d → se pierde el día de vacaciones/ND)
+        isAbsent[m.nombre].forEach(d => {
+            if (d > 1) blocked.add(d - 1);
+        });
+
+        // Regla 3: si el viernes antes de un fin de semana es V Y el lunes después también
+        // es V, bloquear el sábado y domingo de ese fin de semana
+        for (let d = 1; d <= dim; d++) {
+            const dow = new Date(year, month - 1, d).getDay();
+            if (dow === 5 && isVac[m.nombre].has(d)) {          // viernes V
+                const sat = d + 1, sun = d + 2, mon = d + 3;
+                if (mon <= dim && isVac[m.nombre].has(mon)) {   // lunes V siguiente
+                    if (sat <= dim) blocked.add(sat);
+                    if (sun <= dim) blocked.add(sun);
+                }
+            }
+        }
+    });
+
+    // ── Contadores y descansos post-guardia dinámicos ────────────
+    const assigned      = {};   // día -> nombre
+    const guardCount    = {};   // nombre -> int
+    const weekendCount  = {};   // nombre -> int
+    const postRest      = {};   // nombre -> Set<day> (días bloqueados por guardia previa)
+
+    MEDICOS.forEach(m => {
+        guardCount[m.nombre]   = 0;
+        weekendCount[m.nombre] = 0;
+        postRest[m.nombre]     = new Set();
+    });
+
+    // Objetivos de reparto equitativo
+    let totalWeekend = 0;
+    for (let d = 1; d <= dim; d++) {
+        const dow = new Date(year, month - 1, d).getDay();
+        if (dow === 0 || dow === 6) totalWeekend++;
+    }
+    const targetTotal   = dim / MEDICOS.length;
+    const targetWeekend = totalWeekend / MEDICOS.length;
+
+    // ── PASO 1: Asignación greedy con puntuación de equidad ──────
+    for (let d = 1; d <= dim; d++) {
+        const dow  = new Date(year, month - 1, d).getDay();
+        const isWe = dow === 0 || dow === 6;
+
+        const eligible = MEDICOS.filter(m => {
+            if (staticBlocked[m.nombre].has(d)) return false;  // V, N, o bloqueado por reglas 2/3
+            if (postRest[m.nombre].has(d)) return false;       // descanso post-guardia previa
+            return true;
+        });
+
+        if (!eligible.length) continue;
+
+        // Desempate aleatorio para evitar favoritismos sistemáticos
+        eligible.sort(() => Math.random() - 0.5);
+
+        let best = null, bestScore = -Infinity;
+        eligible.forEach(m => {
+            let score = (targetTotal - guardCount[m.nombre]) * 2;
+            if (isWe) score += (targetWeekend - weekendCount[m.nombre]) * 3;
+            if (score > bestScore) { bestScore = score; best = m; }
+        });
+
+        if (!best) continue;
+
+        assigned[d] = best.nombre;
+        guardCount[best.nombre]++;
+        if (isWe) weekendCount[best.nombre]++;
+
+        // Regla 1: bloquear el día siguiente (descanso post-guardia)
+        if (d + 1 <= dim) postRest[best.nombre].add(d + 1);
+        // Guardia de sábado: también bloquear el lunes
+        if (dow === 6 && d + 2 <= dim) postRest[best.nombre].add(d + 2);
+    }
+
+    // ── PASO 2: Garantía de mínimo 5 guardias por médico ─────────
+    MEDICOS.forEach(m => {
+        let needed = Math.max(0, 5 - guardCount[m.nombre]);
+        if (!needed) return;
+
+        for (let d = 1; d <= dim && needed > 0; d++) {
+            if (!assigned[d] || assigned[d] === m.nombre) continue;
+
+            const current = assigned[d];
+            if (guardCount[current] <= 5) continue; // no quitarle a quien ya está al límite
+
+            const dow  = new Date(year, month - 1, d).getDay();
+            const isWe = dow === 0 || dow === 6;
+
+            const canTake =
+                !staticBlocked[m.nombre].has(d) &&
+                !postRest[m.nombre].has(d) &&
+                (d === 1  || assigned[d - 1] !== m.nombre) &&
+                (d >= dim || assigned[d + 1] !== m.nombre);
+
+            if (!canTake) continue;
+
+            // Transferir bloqueos post-guardia al nuevo propietario
+            if (d + 1 <= dim) { postRest[current].delete(d + 1); postRest[m.nombre].add(d + 1); }
+            if (dow === 6 && d + 2 <= dim) { postRest[current].delete(d + 2); postRest[m.nombre].add(d + 2); }
+
+            assigned[d] = m.nombre;
+            guardCount[m.nombre]++;
+            guardCount[current]--;
+            if (isWe) { weekendCount[m.nombre]++; weekendCount[current]--; }
+            needed--;
+        }
+    });
+
+    // Construir resultado { "DD/MM/YYYY" -> nombre | null }
+    const schedule = {};
+    for (let d = 1; d <= dim; d++) {
+        schedule[`${pad(d)}/${pad(month)}/${year}`] = assigned[d] || null;
+    }
+
+    return { schedule, guardCount, weekendCount };
+}
+
+// ================================================================
+//  TABS
+// ================================================================
+function buildTabs() {
+    const bar = document.getElementById('tabsBar');
+    bar.innerHTML = `<button class="tab-btn active" data-tab="general" style="--tc:#1E3A8A" onclick="switchTab('general')">📅 Vista general</button>`;
+    MEDICOS.forEach(m => {
+        const btn = document.createElement('button');
+        btn.className = 'tab-btn';
+        btn.dataset.tab = m.nombre;
+        btn.style.setProperty('--tc', m.color);
+        btn.textContent = m.nombre;
+        btn.onclick = () => switchTab(m.nombre);
+        bar.appendChild(btn);
+    });
+}
+
+function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(btn =>
+        btn.classList.toggle('active', btn.dataset.tab === tab));
+    renderView();
+}
+
+// ================================================================
+//  RENDER VIEW (despacha según pestaña)
+// ================================================================
+function renderView() {
+    if (activeTab === 'general') {
+        document.getElementById('view-general').style.display    = '';
+        document.getElementById('view-individual').style.display = 'none';
+        renderCalendar(currentYear, currentMonth);
+    } else {
+        document.getElementById('view-general').style.display    = 'none';
+        document.getElementById('view-individual').style.display = '';
+        renderIndividualView(activeTab, currentYear, currentMonth);
+    }
+}
+
+// ================================================================
+//  RENDER CALENDARIO GENERAL
+// ================================================================
+function renderCalendar(year, month) {
+    const dayMap  = getDayMap(year, month);
+    const dim     = new Date(year, month, 0).getDate();
+    const today   = new Date();
+    const hasLocal = hasLocalSchedule(year, month);
+
+    document.getElementById('localBanner').style.display = hasLocal ? 'flex' : 'none';
+
+    let firstDow = new Date(year, month - 1, 1).getDay();
+    firstDow = firstDow === 0 ? 6 : firstDow - 1;
+
+    const headerHtml = DIAS_SEMANA.map((d, i) =>
+        `<div class="dow-cell${i >= 5 ? ' weekend' : ''}">${d}</div>`).join('');
+
+    let cells = '';
+    for (let i = 0; i < firstDow; i++) cells += `<div class="day-cell empty"></div>`;
+
+    for (let d = 1; d <= dim; d++) {
+        const dow      = new Date(year, month - 1, d).getDay();
+        const isWeekend = dow === 0 || dow === 6;
+        const isToday   = today.getFullYear() === year && today.getMonth() + 1 === month && today.getDate() === d;
+        const cls = ['day-cell', isWeekend ? 'weekend' : '', isToday ? 'today' : ''].filter(Boolean).join(' ');
+        const dateStr   = `${pad(d)}/${pad(month)}/${year}`;
+        const medicos   = dayMap[d] || [];
+
+        const numInner = isToday
+            ? `<span class="day-number-circle">${d}</span>`
+            : `<span>${d}</span>`;
+
+        const fills = medicos.length
+            ? medicos.map(m =>
+                `<div class="guardia-fill-item"
+                    style="background:${m.bg};color:${m.color}"
+                    title="${m.nombre} · ${dateStr} — clic para notificar cambio"
+                    onclick="openNotifyModal('${dateStr}','${m.nombre}')">${m.nombre}</div>`
+              ).join('')
+            : `<div class="day-empty-slot" onclick="openEditModal('${dateStr}')">+ asignar</div>`;
+
+        cells += `<div class="${cls}">
+            <div class="day-number">
+                ${numInner}
+                <button class="day-edit-btn" title="Asignar / cambiar guardia" onclick="openEditModal('${dateStr}')">✏️</button>
+            </div>
+            <div class="guardia-fills">${fills}</div>
+        </div>`;
+    }
+
+    const rem = (firstDow + dim) % 7;
+    if (rem) for (let i = rem; i < 7; i++) cells += `<div class="day-cell empty"></div>`;
+
+    document.getElementById('calendar').innerHTML =
+        `<div class="calendar-dow-header">${headerHtml}</div><div class="calendar-grid">${cells}</div>`;
+
+    updateMonthTitle(year, month);
+    renderStats(dayMap);
+    renderLegend();
+}
+
+function renderStats(dayMap) {
+    const counts = {};
+    MEDICOS.forEach(m => counts[m.nombre] = 0);
+    Object.values(dayMap).forEach(ms => ms.forEach(m => counts[m.nombre]++));
+    document.getElementById('stats').innerHTML = MEDICOS.map(m => `
+        <div class="stat-card" style="border-top-color:${m.color}">
+            <div class="stat-name"  style="color:${m.color}">${m.nombre}</div>
+            <div class="stat-count" style="color:${m.color}">${counts[m.nombre]}</div>
+            <div class="stat-label">guardia${counts[m.nombre] !== 1 ? 's' : ''} este mes</div>
+        </div>`).join('');
+}
+
+function renderLegend() {
+    document.getElementById('legend').innerHTML =
+        `<span class="legend-title">Médicos</span>` +
+        MEDICOS.map(m => `
+            <div class="legend-item">
+                <div class="legend-dot" style="background:${m.color}"></div>
+                <span>${m.nombre}</span>
+            </div>`).join('');
+}
+
+// ================================================================
+//  RENDER VISTA INDIVIDUAL
+// ================================================================
+function renderIndividualView(nombre, year, month) {
+    const medico   = MEDICOS.find(m => m.nombre === nombre);
+    if (!medico) return;
+
+    const dayMap   = getDayMap(year, month);
+    const descansos = getDescansos(year, month, nombre, dayMap);
+    const dim       = new Date(year, month, 0).getDate();
+    const today     = new Date();
+
+    // Estadísticas
+    let cnt = { guardia: 0, consulta: 0, descanso: 0, vacaciones: 0, nodisponible: 0, libre: 0 };
+    for (let d = 1; d <= dim; d++) {
+        cnt[getDayStatus(year, month, d, nombre, dayMap, descansos)]++;
+    }
+
+    const mesStr = MESES[month - 1];
+    let html = `
+    <div class="indiv-header">
+        <div class="indiv-badge" style="background:${medico.bg};color:${medico.color}">
+            ${nombre.charAt(0)}
+        </div>
+        <div>
+            <div class="indiv-name" style="color:${medico.color}">${nombre}</div>
+            <div class="indiv-sub">Pediatría HUVM &middot; ${mesStr.charAt(0).toUpperCase() + mesStr.slice(1)} ${year}</div>
+        </div>
+    </div>
+
+    <div class="indiv-stats">
+        <div class="indiv-stat">
+            <div class="indiv-stat-val" style="color:${medico.color}">${cnt.guardia}</div>
+            <div class="indiv-stat-lbl">Guardias</div>
+        </div>
+        <div class="indiv-stat">
+            <div class="indiv-stat-val" style="color:#1E3A8A">${cnt.consulta}</div>
+            <div class="indiv-stat-lbl">Consultas</div>
+        </div>
+        <div class="indiv-stat">
+            <div class="indiv-stat-val" style="color:#14532D">${cnt.descanso}</div>
+            <div class="indiv-stat-lbl">Descansos</div>
+        </div>
+        <div class="indiv-stat">
+            <div class="indiv-stat-val" style="color:#7F1D1D">${cnt.vacaciones + cnt.nodisponible}</div>
+            <div class="indiv-stat-lbl">Ausencias</div>
+        </div>
+        <div class="indiv-stat">
+            <div class="indiv-stat-val" style="color:#94A3B8">${cnt.libre}</div>
+            <div class="indiv-stat-lbl">Libres</div>
+        </div>
+    </div>`;
+
+    // Calendario
+    let firstDow = new Date(year, month - 1, 1).getDay();
+    firstDow = firstDow === 0 ? 6 : firstDow - 1;
+
+    const headerHtml = DIAS_SEMANA.map((d, i) =>
+        `<div class="dow-cell${i >= 5 ? ' weekend' : ''}">${d}</div>`).join('');
+
+    let cells = '';
+    for (let i = 0; i < firstDow; i++) cells += `<div class="indiv-day-cell empty"></div>`;
+
+    for (let d = 1; d <= dim; d++) {
+        const dow       = new Date(year, month - 1, d).getDay();
+        const isWeekend = dow === 0 || dow === 6;
+        const isToday   = today.getFullYear() === year && today.getMonth() + 1 === month && today.getDate() === d;
+        const status    = getDayStatus(year, month, d, nombre, dayMap, descansos);
+
+        const numInner = isToday
+            ? `<span class="d-circle">${d}</span>` : `${d}`;
+
+        let boxClass = 'day-status-box', boxStyle = '', label = '', sub = '';
+        switch (status) {
+            case 'guardia':
+                boxClass += ' ds-guardia';
+                boxStyle  = `background:${medico.bg};color:${medico.color}`;
+                label = '🏥 Guardia'; sub = '15:00 – 08:00';
+                break;
+            case 'consulta':
+                boxClass += ' ds-consulta';
+                label = 'Consulta'; sub = '08:00 – 15:00';
+                break;
+            case 'descanso':
+                boxClass += ' ds-descanso';
+                label = 'Descanso'; sub = 'post-guardia';
+                break;
+            case 'vacaciones':
+                boxClass += ' ds-vacaciones';
+                label = '☀️ Vacaciones';
+                break;
+            case 'nodisponible':
+                boxClass += ' ds-nodisponible';
+                label = 'No disponible';
+                break;
+            case 'libre':
+                boxClass += ' ds-libre';
+                label = 'Libre';
+                break;
+        }
+
+        const cls = ['indiv-day-cell', isWeekend ? 'weekend' : '', isToday ? 'today' : ''].filter(Boolean).join(' ');
+        cells += `<div class="${cls}">
+            <div class="indiv-day-num">${numInner}</div>
+            <div class="${boxClass}" style="${boxStyle}">
+                <span class="dsb-label">${label}</span>
+                ${sub ? `<span class="dsb-sub">${sub}</span>` : ''}
+            </div>
+        </div>`;
+    }
+
+    const rem = (firstDow + dim) % 7;
+    if (rem) for (let i = rem; i < 7; i++) cells += `<div class="indiv-day-cell empty"></div>`;
+
+    html += `
+    <div class="indiv-calendar">
+        <div class="calendar-dow-header">${headerHtml}</div>
+        <div class="calendar-grid">${cells}</div>
+    </div>
+    <div class="indiv-legend">
+        <span class="legend-title">Leyenda</span>
+        <div class="il-item"><div class="il-swatch" style="background:#EFF6FF;border:1px solid #BFDBFE"></div>Consulta 08–15h</div>
+        <div class="il-item"><div class="il-swatch" style="background:${medico.bg}"></div>Guardia 15–08h</div>
+        <div class="il-item"><div class="il-swatch" style="background:#14532D"></div>Descanso post-guardia</div>
+        <div class="il-item"><div class="il-swatch" style="background:#7F1D1D"></div>Vacaciones / No disponible</div>
+        <div class="il-item"><div class="il-swatch" style="background:#F1F5F9;border:1px solid #E2E8F0"></div>Libre</div>
+    </div>`;
+
+    document.getElementById('view-individual').innerHTML = html;
+    updateMonthTitle(year, month);
+}
+
+function updateMonthTitle(year, month) {
+    const s = MESES[month - 1];
+    document.getElementById('monthTitle').textContent =
+        s.charAt(0).toUpperCase() + s.slice(1) + ' ' + year;
+}
+
+// ================================================================
+//  MODAL GENERATE
+// ================================================================
+function showGenerateModal() {
+    const mesStr = MESES[currentMonth - 1];
+    document.getElementById('genModalTitle').textContent =
+        mesStr.charAt(0).toUpperCase() + mesStr.slice(1) + ' ' + currentYear;
+
+    const dim = new Date(currentYear, currentMonth, 0).getDate();
+    let totalWeekend = 0;
+    for (let d = 1; d <= dim; d++) {
+        const dow = new Date(currentYear, currentMonth - 1, d).getDay();
+        if (dow === 0 || dow === 6) totalWeekend++;
+    }
+
+    // Calcular días por doctor
+    const vacDays = {};
+    MEDICOS.forEach(m => vacDays[m.nombre] = { vac: 0, nd: 0 });
+    for (let d = 1; d <= dim; d++) {
+        MEDICOS.forEach(m => {
+            const v = getSheetCellVal(currentYear, currentMonth, d, m.nombre);
+            if (v === 'V') vacDays[m.nombre].vac++;
+            else if (v === 'N') vacDays[m.nombre].nd++;
+        });
+    }
+
+    const hasExisting = hasLocalSchedule(currentYear, currentMonth);
+
+    let body = `<div class="gen-info gen-info-blue">
+        ℹ️ Se generará el cuadrante de <strong>${mesStr} ${currentYear}</strong>
+        (${dim} días · ${totalWeekend} fines de semana).
+        Las guardias se distribuyen de forma equitativa respetando vacaciones (V),
+        días no disponibles (N), la regla de no-consecutividad y el descanso compensatorio de los lunes post-guardia de fin de semana.
+    </div>`;
+
+    if (hasExisting) {
+        body += `<div class="gen-info gen-info-yellow">
+            ⚠️ Ya existe un cuadrante generado para este mes. Al aplicar el nuevo se sobreescribirá el anterior.
+        </div>`;
+    }
+
+    body += `<table class="gen-table">
+        <thead><tr>
+            <th>Médico</th>
+            <th>Días disponibles</th>
+            <th>Ausencias detectadas</th>
+            <th>Mínimo garantizado</th>
+        </tr></thead><tbody>`;
+
+    MEDICOS.forEach(m => {
+        const { vac, nd } = vacDays[m.nombre];
+        const avail = dim - vac - nd;
+        const ausencias = [vac > 0 ? `${vac} vac.` : '', nd > 0 ? `${nd} n/d` : ''].filter(Boolean).join(' + ') || '—';
+        body += `<tr>
+            <td><span class="gen-dot" style="background:${m.color}"></span><strong style="color:${m.color}">${m.nombre}</strong></td>
+            <td>${avail} días</td>
+            <td>${ausencias}</td>
+            <td>5 guardias</td>
+        </tr>`;
+    });
+
+    body += `</tbody></table>
+    <div class="gen-actions">
+        <button class="btn-gen btn-gen-cancel" onclick="closeGenerateModal()">Cancelar</button>
+        <button class="btn-gen btn-gen-primary" onclick="runGeneration()">⚡ Generar ahora</button>
+    </div>`;
+
+    document.getElementById('generateModalBody').innerHTML = body;
+    document.getElementById('generateModal').classList.add('open');
+}
+
+function runGeneration() {
+    const { schedule, guardCount, weekendCount } = generateScheduleForMonth(currentYear, currentMonth);
+    generatedPreview = schedule;
+
+    const dim = new Date(currentYear, currentMonth, 0).getDate();
+    const totalAssigned = Object.values(schedule).filter(v => v !== null).length;
+    const unassigned = dim - totalAssigned;
+
+    let body = `<div class="gen-info gen-info-green">
+        ✅ Cuadrante generado. Revisa la distribución antes de aplicar.
+    </div>
+    <table class="gen-table">
+        <thead><tr>
+            <th>Médico</th>
+            <th>Guardias totales</th>
+            <th>Fin de semana</th>
+            <th>Entre semana</th>
+        </tr></thead><tbody>`;
+
+    MEDICOS.forEach(m => {
+        const total = guardCount[m.nombre] || 0;
+        const we    = weekendCount[m.nombre] || 0;
+        const wd    = total - we;
+        body += `<tr>
+            <td><span class="gen-dot" style="background:${m.color}"></span><strong style="color:${m.color}">${m.nombre}</strong></td>
+            <td>${total} ${total < 5 ? '<span class="gen-warn-txt">⚠️ &lt;5</span>' : ''}</td>
+            <td>${we}</td>
+            <td>${wd}</td>
+        </tr>`;
+    });
+
+    body += `</tbody></table>`;
+
+    if (unassigned > 0) {
+        body += `<div class="gen-info gen-info-yellow">
+            ⚠️ ${unassigned} día(s) sin guardia asignada por restricciones de disponibilidad.
+            Puedes cubrirlos manualmente con el botón ✏️ del calendario.
+        </div>`;
+    }
+
+    body += `<div class="gen-actions">
+        <button class="btn-gen btn-gen-cancel" onclick="closeGenerateModal()">Cancelar</button>
+        <button class="btn-gen btn-gen-regen"  onclick="runGeneration()">🔄 Regenerar</button>
+        <button class="btn-gen btn-gen-apply"  onclick="applyGeneration()">💾 Guardar local</button>
+        <button class="btn-gen btn-gen-sheets" id="btnPublishSheets" onclick="applyToSheets()">
+            📤 Publicar en Sheets
+        </button>
+    </div>`;
+
+    document.getElementById('generateModalBody').innerHTML = body;
+}
+
+function applyGeneration() {
+    if (!generatedPreview) return;
+    saveLocalSchedule(currentYear, currentMonth, generatedPreview);
+    generatedPreview = null;
+    closeGenerateModal();
+    renderView();
+}
+
+function closeGenerateModal() {
+    generatedPreview = null;
+    document.getElementById('generateModal').classList.remove('open');
+}
+function handleGenOverlay(e) {
+    if (e.target === document.getElementById('generateModal')) closeGenerateModal();
+}
+
+// ================================================================
+//  APPS SCRIPT — SINCRONIZACIÓN CON GOOGLE SHEETS
+// ================================================================
+function getAppsScriptUrl() {
+    return localStorage.getItem('apps_script_url') || '';
+}
+function setAppsScriptUrl(url) {
+    localStorage.setItem('apps_script_url', url.trim());
+    updateSyncStatusBtn();
+}
+
+function updateSyncStatusBtn() {
+    const btn = document.getElementById('syncStatusBtn');
+    if (!btn) return;
+    const url = getAppsScriptUrl();
+    btn.title = url
+        ? '✅ Sincronización configurada — clic para cambiar URL'
+        : '⚠️ Sincronización no configurada — clic para configurar';
+    btn.style.borderColor = url
+        ? 'rgba(74,222,128,0.6)'
+        : 'rgba(251,191,36,0.6)';
+}
+
+function openAppsScriptSetup() {
+    // Prefill URL if already saved
+    const input = document.getElementById('appsScriptUrlInput');
+    input.value = getAppsScriptUrl();
+
+    // Show current status
+    const url = getAppsScriptUrl();
+    const banner = document.getElementById('syncStatusBanner');
+    banner.innerHTML = url
+        ? `<div class="setup-status setup-status-ok">✅ Sincronización activa — URL configurada correctamente.</div>`
+        : `<div class="setup-status setup-status-err">⚠️ Aún no configurada — sigue los pasos para activarla.</div>`;
+
+    document.getElementById('appsScriptModal').classList.add('open');
+}
+
+function closeAppsScriptSetup() {
+    document.getElementById('appsScriptModal').classList.remove('open');
+}
+
+function handleAppsScriptOverlay(e) {
+    if (e.target === document.getElementById('appsScriptModal')) closeAppsScriptSetup();
+}
+
+function saveAppsScriptUrl() {
+    const url = document.getElementById('appsScriptUrlInput').value.trim();
+    if (!url) { alert('Pega primero la URL de la aplicación web.'); return; }
+    if (!url.includes('script.google.com/macros')) {
+        alert('La URL no parece válida. Debe ser del tipo:\nhttps://script.google.com/macros/s/…/exec');
+        return;
+    }
+    setAppsScriptUrl(url);
+    document.getElementById('syncStatusBanner').innerHTML =
+        `<div class="setup-status setup-status-ok">✅ URL guardada correctamente. Ya puedes usar «Publicar en Sheets».</div>`;
+}
+
+function copyAppsScriptCode() {
+    // Get the code text from the code block, stripping the copy button HTML
+    const block = document.getElementById('appsScriptCode');
+    // Clone and remove the button to get clean text
+    const clone = block.cloneNode(true);
+    clone.querySelectorAll('button').forEach(b => b.remove());
+    // Decode HTML entities for the real code
+    const raw = clone.textContent.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    navigator.clipboard.writeText(raw).then(() => {
+        const btn = block.querySelector('.code-copy-btn');
+        const orig = btn.textContent;
+        btn.textContent = '✅ Copiado';
+        setTimeout(() => { btn.textContent = orig; }, 2000);
+    }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = raw; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+    });
+}
+
+// Enviar cuadrante generado directamente a Google Sheets via Apps Script
+async function applyToSheets() {
+    const url = getAppsScriptUrl();
+    if (!url) {
+        // No URL configured → open setup
+        closeGenerateModal();
+        setTimeout(openAppsScriptSetup, 200);
+        return;
+    }
+    if (!generatedPreview) return;
+
+    const btn = document.getElementById('btnPublishSheets');
+    btn.textContent = '⏳ Publicando…';
+    btn.disabled    = true;
+
+    try {
+        const payload = { schedule: generatedPreview };
+
+        // Content-Type: text/plain evita el CORS preflight.
+        // Apps Script sigue leyendo el cuerpo con e.postData.contents.
+        const res = await fetch(url, {
+            method:  'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body:    JSON.stringify(payload),
+        });
+
+        // Apps Script devuelve JSON envuelto en un redirect; el fetch lo sigue automáticamente.
+        const result = await res.json();
+
+        if (result.ok) {
+            // Guardar también en local para coherencia visual inmediata
+            saveLocalSchedule(currentYear, currentMonth, generatedPreview);
+            btn.textContent = '✅ Publicado en Sheets';
+            btn.style.background = '#15803D';
+            // Forzar recarga del CSV para reflejar cambios en 3 s
+            setTimeout(() => {
+                closeGenerateModal();
+                generatedPreview = null;
+                fetchSchedule().then(data => {
+                    scheduleData = data;
+                    renderView();
+                });
+            }, 2000);
+        } else {
+            throw new Error(result.error || 'Error desconocido del Apps Script');
+        }
+    } catch (err) {
+        btn.textContent = '❌ Error — reintentar';
+        btn.disabled    = false;
+        btn.style.background = '#DC2626';
+        // Show error detail
+        const body = document.getElementById('generateModalBody');
+        const errDiv = document.createElement('div');
+        errDiv.className = 'gen-info gen-info-red';
+        errDiv.style.marginTop = '12px';
+        errDiv.innerHTML = `<strong>Error al publicar:</strong> ${err.message}<br>
+            <small>Comprueba que la URL de la aplicación web es correcta y que el script tiene acceso «Cualquier usuario».</small>`;
+        // Remove previous error if any
+        body.querySelectorAll('.gen-info-red').forEach(e => e.remove());
+        body.appendChild(errDiv);
+        console.error('applyToSheets error:', err);
+    }
+}
+
+// ================================================================
+//  MODAL EDIT DAY
+// ================================================================
+function openEditModal(dateStr) {
+    editingDate   = dateStr;
+    editSelectedDoc = null;
+
+    const [d, m, y] = dateStr.split('/').map(Number);
+    const dow  = new Date(y, m - 1, d).getDay();
+    const dim  = new Date(y, m, 0).getDate();
+    const dayMap = getDayMap(currentYear, currentMonth);
+    const currentMedico = dayMap[d]?.[0]?.nombre || null;
+    editSelectedDoc = currentMedico;
+
+    const mesLargo = MESES[m - 1];
+    const diaLargo = DIAS_LARGO[dow];
+
+    // Calcular elegibilidad respetando las reglas
+    const descansosMed = {};
+    MEDICOS.forEach(med => {
+        descansosMed[med.nombre] = getDescansos(currentYear, currentMonth, med.nombre, dayMap);
+    });
+
+    const eligibility = {};
+    MEDICOS.forEach(med => {
+        let reason = null;
+        const sv     = getSheetCellVal(y, m, d, med.nombre);
+        const svNext = d < dim ? getSheetCellVal(y, m, d + 1, med.nombre) : '';
+
+        if (sv === 'V') {
+            reason = 'Día marcado como vacaciones';
+        } else if (sv === 'N') {
+            reason = 'Día marcado como no disponible';
+        } else if (descansosMed[med.nombre].has(d)) {
+            // Cubre: guardia el día anterior, guardia el sábado previo (lunes), etc.
+            reason = 'Día de descanso post-guardia';
+        } else if (d < dim && dayMap[d + 1]?.some(mm => mm.nombre === med.nombre)) {
+            reason = 'Guardia el día siguiente (días consecutivos no permitidos)';
+        } else if (svNext === 'V' || svNext === 'N') {
+            // Regla 2: guardia hoy → mañana es descanso, pero mañana ya es V o N
+            const tipo = svNext === 'V' ? 'vacaciones' : 'no disponible';
+            reason = `El día siguiente está marcado como ${tipo} — la guardia de hoy dejaría ese día sin efecto`;
+        }
+        eligibility[med.nombre] = { ok: !reason, reason };
+    });
+
+    const medInfo = currentMedico
+        ? ` &middot; Actual: <strong style="color:${MEDICOS.find(mm=>mm.nombre===currentMedico).color}">${currentMedico}</strong>`
+        : ' &middot; Sin guardia asignada';
+
+    let body = `
+    <div style="font-size:0.84rem;color:#64748B;margin-bottom:14px">
+        ${diaLargo.charAt(0).toUpperCase() + diaLargo.slice(1)} ${d} de ${mesLargo} de ${y}${medInfo}
+    </div>
+    <div class="edit-rule-warn" id="editRuleWarn"></div>
+    <div class="edit-day-grid">`;
+
+    MEDICOS.forEach(med => {
+        const { ok, reason } = eligibility[med.nombre];
+        const sel = editSelectedDoc === med.nombre;
+        body += `<div
+            class="edit-doc-opt${sel ? ' selected' : ''}${!ok ? ' disabled' : ''}"
+            data-nombre="${med.nombre}"
+            title="${!ok ? reason : ''}"
+            onclick="${ok ? `selectEditDoc('${med.nombre}')` : `showEditWarn(\`${reason}\`)`}">
+            <div class="edit-doc-dot" style="background:${med.color}"></div>
+            <span style="color:${med.color}">${med.nombre}</span>
+            ${!ok ? `<span style="font-size:0.62rem;color:#94A3B8;margin-left:auto">⛔</span>` : ''}
+        </div>`;
+    });
+
+    body += `<div class="edit-doc-opt edit-none-opt${!currentMedico && editSelectedDoc === null ? ' selected' : ''}"
+        data-nombre="" onclick="selectEditDoc('')">
+        ✕ Sin guardia
+    </div>`;
+
+    body += `</div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px">
+        <button class="btn-gen btn-gen-cancel" onclick="closeEditModal()">Cancelar</button>
+        <button class="btn-gen btn-gen-apply"  onclick="saveEditModal()">Guardar</button>
+    </div>`;
+
+    document.getElementById('editModalBody').innerHTML = body;
+    document.getElementById('editModal').classList.add('open');
+}
+
+function selectEditDoc(nombre) {
+    editSelectedDoc = nombre === '' ? '' : nombre;
+    document.querySelectorAll('.edit-doc-opt').forEach(el =>
+        el.classList.toggle('selected', el.dataset.nombre === nombre));
+    document.getElementById('editRuleWarn').style.display = 'none';
+}
+
+function showEditWarn(msg) {
+    const w = document.getElementById('editRuleWarn');
+    if (!w) return;
+    w.textContent = '⚠️ ' + msg;
+    w.style.display = 'block';
+}
+
+function saveEditModal() {
+    if (editSelectedDoc === null) { showEditWarn('Selecciona un médico o "Sin guardia".'); return; }
+
+    const [d, m, y] = editingDate.split('/').map(Number);
+    const local = getLocalSchedule(y, m) || {};
+    local[editingDate] = editSelectedDoc || null;
+    saveLocalSchedule(y, m, local);
+    closeEditModal();
+    renderView();
+}
+
+function closeEditModal() {
+    editingDate = null;
+    editSelectedDoc = null;
+    document.getElementById('editModal').classList.remove('open');
+}
+function handleEditOverlay(e) {
+    if (e.target === document.getElementById('editModal')) closeEditModal();
+}
+
+// ================================================================
+//  LOCAL DATA ACTIONS (banner)
+// ================================================================
+function clearLocalData() {
+    const mes = MESES[currentMonth - 1];
+    if (!confirm(`¿Eliminar el cuadrante local de ${mes} ${currentYear}?\nSe mostrarán de nuevo los datos de Google Sheets.`)) return;
+    clearLocalSchedule(currentYear, currentMonth);
+    renderView();
+}
+
+function exportLocalData() {
+    const local = getLocalSchedule(currentYear, currentMonth);
+    if (!local) return;
+    const dim = new Date(currentYear, currentMonth, 0).getDate();
+    const lines = ['FECHA,DIA,' + MEDICOS.map(m => m.nombre).join(',')];
+    for (let d = 1; d <= dim; d++) {
+        const dateStr = `${pad(d)}/${pad(currentMonth)}/${currentYear}`;
+        const dow = new Date(currentYear, currentMonth - 1, d).getDay();
+        const diaName = DIAS_LARGO[dow];
+        const cols = MEDICOS.map(m => local[dateStr] === m.nombre ? 'G' : '');
+        lines.push(`${dateStr},${diaName},${cols.join(',')}`);
+    }
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url;
+    a.download = `guardias_${currentYear}_${pad(currentMonth)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+// ================================================================
+//  NAVEGACIÓN
+// ================================================================
+document.getElementById('prevBtn').addEventListener('click', () => {
+    if (--currentMonth < 1) { currentMonth = 12; currentYear--; }
+    renderView();
+});
+document.getElementById('nextBtn').addEventListener('click', () => {
+    if (++currentMonth > 12) { currentMonth = 1; currentYear++; }
+    renderView();
+});
+
+// ================================================================
+//  MODAL NOTIFY (sin cambios funcionales)
+// ================================================================
+function initModal() {
+    const from = document.getElementById('notifyFrom');
+    const to   = document.getElementById('notifyTo');
+    const grid = document.getElementById('recipientsGrid');
+    MEDICOS.forEach(m => {
+        from.innerHTML += `<option value="${m.nombre}">${m.nombre}</option>`;
+        to.innerHTML   += `<option value="${m.nombre}">${m.nombre}</option>`;
+        const div = document.createElement('div');
+        div.className = 'recipient-item';
+        div.dataset.nombre = m.nombre;
+        div.dataset.tel    = m.tel;
+        div.innerHTML = `
+            <input type="checkbox" data-nombre="${m.nombre}" data-tel="${m.tel}">
+            <div class="recipient-dot" style="background:${m.color}"></div>
+            <span style="color:${m.color}">${m.nombre}</span>`;
+        div.addEventListener('click', () => toggleRecipient(div));
+        grid.appendChild(div);
+    });
+}
+
+function openNotifyModal(dateStr, medicoNombre) {
+    if (dateStr) {
+        const [d, m, y] = dateStr.split('/');
+        document.getElementById('notifyDate').value = `${y}-${m}-${d}`;
+    } else {
+        document.getElementById('notifyDate').value = '';
+    }
+    document.getElementById('notifyFrom').value = medicoNombre || '';
+    document.getElementById('notifyTo').value   = '';
+    const link = document.getElementById('sheetCellLink');
+    if (dateStr && medicoNombre) {
+        link.href        = getSheetCellUrl(dateStr, medicoNombre);
+        link.textContent = `✏️ Editar guardia del ${dateStr} en Google Sheets →`;
+    } else {
+        link.href = SHEET_EDIT_URL;
+        link.textContent = '✏️ Abrir cuadrante en Google Sheets →';
+    }
+    buildMessage();
+    document.getElementById('notifyModal').classList.add('open');
+}
+
+function closeNotifyModal() {
+    document.getElementById('notifyModal').classList.remove('open');
+    document.querySelectorAll('.recipient-item').forEach(el => {
+        el.classList.remove('checked');
+        el.querySelector('input').checked = false;
+    });
+}
+function handleNotifyOverlay(e) {
+    if (e.target === document.getElementById('notifyModal')) closeNotifyModal();
+}
+
+function buildMessage() {
+    const dateInput = document.getElementById('notifyDate').value;
+    const from      = document.getElementById('notifyFrom').value;
+    const to        = document.getElementById('notifyTo').value;
+    let fechaStr = '';
+    if (dateInput) {
+        const [y, m, d] = dateInput.split('-').map(Number);
+        fechaStr = `${DIAS_LARGO[new Date(y, m-1, d).getDay()]} ${d} de ${MESES[m-1]} de ${y}`;
+    }
+    let msg = `🏥 *Cambio de guardia · Pediatría HUVM*\n\n`;
+    if (fechaStr) msg += `📅 Fecha: ${fechaStr}\n`;
+    if (from)     msg += `👤 Médico: ${from}\n`;
+    if (to)       msg += `🔄 Cambio con: ${to}\n`;
+    msg += `\nPor favor, confirmar recepción. Gracias 🙏`;
+    document.getElementById('notifyMsg').value = msg;
+}
+
+function toggleRecipient(el) {
+    const cb = el.querySelector('input[type=checkbox]');
+    cb.checked = !cb.checked;
+    el.classList.toggle('checked', cb.checked);
+}
+
+function sendWhatsAppIndividual() {
+    const msg     = document.getElementById('notifyMsg').value;
+    const checked = [...document.querySelectorAll('.recipient-item.checked')];
+    if (!checked.length) { alert('Selecciona al menos un destinatario.'); return; }
+    const sinTel = [];
+    checked.forEach(el => {
+        const tel = el.dataset.tel;
+        if (!tel) { sinTel.push(el.dataset.nombre); return; }
+        window.open(`https://wa.me/34${tel}?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+    if (sinTel.length) alert(`Sin teléfono configurado: ${sinTel.join(', ')}`);
+}
+
+function copyMessage() {
+    const msg = document.getElementById('notifyMsg').value;
+    navigator.clipboard.writeText(msg)
+        .then(() => alert('✅ Mensaje copiado.'))
+        .catch(() => {
+            const ta = document.createElement('textarea');
+            ta.value = msg; document.body.appendChild(ta); ta.select();
+            document.execCommand('copy'); document.body.removeChild(ta);
+            alert('✅ Mensaje copiado.');
+        });
+}
+
+function getSheetCellUrl(dateStr, medicoNombre) {
+    const rowIdx = scheduleData.findIndex(r => r.FECHA === dateStr);
+    if (rowIdx === -1) return SHEET_EDIT_URL;
+    const sheetRow  = rowIdx + 2;
+    const medicoIdx = MEDICOS.findIndex(m => m.nombre === medicoNombre);
+    if (medicoIdx === -1) return SHEET_EDIT_URL;
+    const col = String.fromCharCode(64 + medicoIdx + 3);
+    return `${SHEET_EDIT_URL}#gid=0&range=${col}${sheetRow}`;
+}
+
+// ================================================================
+//  INICIALIZACIÓN
+// ================================================================
+function getSmartMonth(year, month) {
+    const today = new Date();
+    if (year !== today.getFullYear() || month !== today.getMonth() + 1) return { year, month };
+    const todayDate = today.getDate();
+    const hayPendientes = scheduleData.some(row => {
+        const [d, m, y] = (row.FECHA || '').split('/').map(Number);
+        if (y !== year || m !== month || d < todayDate) return false;
+        return MEDICOS.some(med => tieneGuardia(row, med.nombre));
+    });
+    if (hayPendientes) return { year, month };
+    const nm = month === 12 ? 1 : month + 1;
+    const ny = month === 12 ? year + 1 : year;
+    return { year: ny, month: nm };
+}
+
+async function init() {
+    initModal();
+    buildTabs();
+    updateSyncStatusBtn();
+    const now = new Date();
+    scheduleData = await fetchSchedule();
+    const smart  = getSmartMonth(now.getFullYear(), now.getMonth() + 1);
+    currentYear  = smart.year;
+    currentMonth = smart.month;
+    renderView();
+}
+
+init();
+</script>
+</body>
+</html>
